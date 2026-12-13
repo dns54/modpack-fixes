@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.dns54.modpackfixes.mixin",
+  "plugin": "com.dns54.modpackfixes.ModpackFixesMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FrostifulLivingEntitySyncMixin",
+    "FrostifulEntityTypesMixin",
+    "ScorchfulPointsOfInterestMixin"
+  ],
+  "client": [
+    "ExposureKubeJSCompatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
