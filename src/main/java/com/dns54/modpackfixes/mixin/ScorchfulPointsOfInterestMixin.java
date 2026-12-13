@@ -1,5 +1,6 @@
 package com.dns54.modpackfixes.mixin;
 
+import com.dns54.modpackfixes.ScorchfulPoiFix;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ScorchfulPointsOfInterestMixin {
     @Inject(method = "initialize()V", at = @At("HEAD"), cancellable = true, remap = false)
     private static void modpackFixes$deferPoiRegistrationToNeoForgeEvent(CallbackInfo ci) {
+        ScorchfulPoiFix.markLegacyInitCancelled();
         ci.cancel();
     }
 }
