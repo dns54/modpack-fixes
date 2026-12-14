@@ -13,8 +13,6 @@
   ],
   "client": [
     "ExposureKubeJSCompatMixin",
-    "EmiJemiTagCategoryMixin",
-    "JeiInternalPluginMixin",
     "ApothicCombatTooltipMixin"
   ],
   "injectors": {

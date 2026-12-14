@@ -20,19 +20,15 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Exposure's KubeJS compat mixin targets the old class name `KubeJSGameClientEventHandler`, which was renamed to `KubeJSClientEventHandler` in KubeJS `2101.7.x`. Because KubeJS binds the main `RenderTarget` during `AFTER_SKY`, Exposure's offscreen camera capture breaks when KubeJS is installed.
    - **Fix:** Rebinds `BackgroundScreenshotCaptureTask.getRenderTarget()` at the end of `KubeJSClientEventHandler#worldRender` when a capture is active.
 
-5. **EMI × JEI broken tag categories in JEMI** (`EmiJemiTagCategoryMixin` + `JeiInternalPluginMixin`, backports `emilyploszaj/emi#1277`)
-   - **Bug:** In EMI `1.1.24` alongside modern JEI (`19.76.x`), JEMI fails to skip JEI's internal `tag_recipes/*` categories. Because JEMI does not support JEI's `IScrollGridWidget`, every item in a tag renders stacked on top of each other at `(0, 0)`, producing a garbled icon and heavy FPS drops.
-   - **Fix:** Skips `tag_recipes/` categories in `JemiPlugin#register` and disables JEI's internal tag recipe category/recipe registration in `JeiInternalPlugin` when both EMI and JEI are installed (preserving `IngredientInfoRecipeCategory` for EMI info recipes).
-
-6. **Farmer's Spell 'n Spell Book UTF-8 BOM advancement JSON failures** (`JsonBomStripMixin`)
+5. **Farmer's Spell 'n Spell Book UTF-8 BOM advancement JSON failures** (`JsonBomStripMixin`)
    - **Bug:** Farmer's Spell 'n Spell Book `1.0.7.1` ships 19 of 20 advancement JSON files (including `root.json`) with a leading UTF-8 BOM (`U+FEFF`), which `SimpleJsonResourceReloadListener#scanDirectory` rejects via strict `GsonHelper.fromJson`, spamming 19 reload parse errors and breaking the advancement tree.
    - **Fix:** Wraps `Resource#openAsReader()` in `SimpleJsonResourceReloadListener#scanDirectory` to strip a leading `U+FEFF` if present.
 
-7. **Apothic Combat missing Two-Handed tooltip & unscaled `%` reach modifiers** (`ApothicCombatTooltipMixin` + `ApothicCombatHelper`)
+6. **Apothic Combat missing Two-Handed tooltip & unscaled `%` reach modifiers** (`ApothicCombatTooltipMixin` + `ApothicCombatHelper`)
    - **Bug:** Apothic Combat `1.2.1` cancels Better Combat's `WeaponAttributeTooltip#modifyTooltip` at `HEAD`, inadvertently dropping the `"Two-Handed"` tooltip line. Additionally, `TooltipHandler#createModifierComponents` formats `ADD_MULTIPLIED_BASE`/`ADD_MULTIPLIED_TOTAL` reach modifiers without multiplying by `100` (displaying `+0.1%` instead of `+10%`).
    - **Fix:** Restores Better Combat's `"Two-Handed"` tooltip line via cached `MethodHandle` lookups when missing, and scales non-`ADD_VALUE` reach modifier amounts by `100` before formatting.
 
-8. **Apothic Enchanting × BaguetteLib Life Mending equipment slot crash** (`ApothEnchHealingSlotMixin`)
+7. **Apothic Enchanting × BaguetteLib Life Mending equipment slot crash** (`ApothEnchHealingSlotMixin`)
    - **Bug:** Apothic Enchanting `1.6.4`'s Life Mending handler (`ApothEnchEvents#lambda$healing$5`) calls `owner.setItemSlot(inSlot, stack)` after updating item damage in-place. For non-hand / non-humanoid-armor slots (such as `EquipmentSlot.BODY` or modded slots), vanilla `Player#setItemSlot` is a no-op, but BaguetteLib's `PlayerEquipmentMixin` intercepts it and passes slot `-1` (or throws `ArrayIndexOutOfBoundsException` for extended slots), causing server tick/login crash loops.
    - **Fix:** Guards the `LivingEntity#setItemSlot` call in `ApothEnchEvents#lambda$healing$5` to skip non-vanilla equipment slots (anything other than `MAINHAND`, `OFFHAND`, `FEET`, `LEGS`, `CHEST`, `HEAD`) on `Player` instances.
 
@@ -42,4 +38,4 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.2.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.3.jar`.

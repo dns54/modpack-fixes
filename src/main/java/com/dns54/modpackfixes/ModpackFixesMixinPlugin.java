@@ -23,7 +23,6 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "FrostifulLivingEntitySyncMixin", "FrostifulEntityTypesMixin" -> isModLoaded("frostiful");
             case "ScorchfulPointsOfInterestMixin" -> isModLoaded("scorchful");
             case "ExposureKubeJSCompatMixin" -> isModLoaded("exposure") && isModLoaded("kubejs");
-            case "EmiJemiTagCategoryMixin", "JeiInternalPluginMixin" -> isModLoaded("emi") && isModLoaded("jei");
             case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
             case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
             case "ApothEnchHealingSlotMixin" -> isModLoaded("apothic_enchanting");
