@@ -24,6 +24,8 @@ public abstract class ExposureKubeJSCompatMixin {
             remap = false
     )
     private static void modpackFixes$rebindExposureRenderTarget(RenderLevelStageEvent event, CallbackInfo ci) {
-        ExposureCompatHelper.rebindIfCapturing();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+            ExposureCompatHelper.rebindIfCapturing();
+        }
     }
 }

@@ -16,7 +16,6 @@ public final class ScorchfulPoiFix {
         legacyInitCancelled = true;
     }
 
-    @SuppressWarnings("unchecked")
     public static void onExtendPoiTypes(ExtendPoiTypesEvent event) {
         if (!legacyInitCancelled) {
             return;
@@ -24,13 +23,12 @@ public final class ScorchfulPoiFix {
         try {
             Class<?> poiClass = Class.forName("com.github.thedeathlycow.scorchful.registry.SPointsOfInterest");
             Field field = poiClass.getField("SAND_CAULDRONS");
-            Set<BlockState> sandCauldrons = (Set<BlockState>) field.get(null);
-            if (sandCauldrons == null || sandCauldrons.isEmpty()) {
+            if (!(field.get(null) instanceof Set<?> rawStates) || rawStates.isEmpty()) {
                 return;
             }
             Set<BlockState> unregisteredStates = new LinkedHashSet<>();
-            for (BlockState state : sandCauldrons) {
-                if (PoiTypes.forState(state).isEmpty()) {
+            for (Object entry : rawStates) {
+                if (entry instanceof BlockState state && PoiTypes.forState(state).isEmpty()) {
                     unregisteredStates.add(state);
                 }
             }

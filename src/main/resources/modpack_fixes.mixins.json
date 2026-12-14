@@ -7,10 +7,16 @@
   "mixins": [
     "FrostifulLivingEntitySyncMixin",
     "FrostifulEntityTypesMixin",
-    "ScorchfulPointsOfInterestMixin"
+    "ScorchfulPointsOfInterestMixin",
+    "JsonBomStripMixin",
+    "ApothEnchHealingSlotMixin",
+    "CccreateRecipeFixMixin"
   ],
   "client": [
-    "ExposureKubeJSCompatMixin"
+    "ExposureKubeJSCompatMixin",
+    "EmiJemiTagCategoryMixin",
+    "JeiInternalPluginMixin",
+    "ApothicCombatTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

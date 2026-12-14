@@ -18,17 +18,18 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith(".FrostifulLivingEntitySyncMixin")
-                || mixinClassName.endsWith(".FrostifulEntityTypesMixin")) {
-            return isModLoaded("frostiful");
-        }
-        if (mixinClassName.endsWith(".ScorchfulPointsOfInterestMixin")) {
-            return isModLoaded("scorchful");
-        }
-        if (mixinClassName.endsWith(".ExposureKubeJSCompatMixin")) {
-            return isModLoaded("exposure") && isModLoaded("kubejs");
-        }
-        return true;
+        String simpleName = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        return switch (simpleName) {
+            case "FrostifulLivingEntitySyncMixin", "FrostifulEntityTypesMixin" -> isModLoaded("frostiful");
+            case "ScorchfulPointsOfInterestMixin" -> isModLoaded("scorchful");
+            case "ExposureKubeJSCompatMixin" -> isModLoaded("exposure") && isModLoaded("kubejs");
+            case "EmiJemiTagCategoryMixin", "JeiInternalPluginMixin" -> isModLoaded("emi") && isModLoaded("jei");
+            case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
+            case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
+            case "ApothEnchHealingSlotMixin" -> isModLoaded("apothic_enchanting");
+            case "CccreateRecipeFixMixin" -> isModLoaded("cccreate") && isModLoaded("create") && isModLoaded("computercraft");
+            default -> true;
+        };
     }
 
     private static boolean isModLoaded(String modId) {

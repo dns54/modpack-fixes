@@ -8,7 +8,7 @@ import java.lang.invoke.MethodType;
 public final class ExposureCompatHelper {
     private static final MethodHandle IS_CAPTURING;
     private static final MethodHandle GET_RENDER_TARGET;
-    private static boolean failed;
+    private static volatile boolean failed;
 
     static {
         MethodHandle isCapturing = null;

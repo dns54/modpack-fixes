@@ -1,10 +1,11 @@
 package com.dns54.modpackfixes.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Fixes Frostiful 2.4.0+1.21.1-neoforge writing skate flags as an 8-byte long in
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
         remap = false
 )
 public abstract class FrostifulLivingEntitySyncMixin {
-    @Redirect(
+    @WrapOperation(
             method = "write(Lnet/minecraft/network/RegistryFriendlyByteBuf;Lcom/github/thedeathlycow/frostiful/entity/attachment/LivingEntityComponents;Z)V",
             at = @At(
                     value = "INVOKE",
@@ -25,7 +26,8 @@ public abstract class FrostifulLivingEntitySyncMixin {
             ),
             remap = false
     )
-    private FriendlyByteBuf modpackFixes$writeSkateFlagsAsByte(RegistryFriendlyByteBuf buf, long value) {
+    private FriendlyByteBuf modpackFixes$writeSkateFlagsAsByte(
+            RegistryFriendlyByteBuf buf, long value, Operation<FriendlyByteBuf> original) {
         return buf.writeByte((int) value);
     }
 }
