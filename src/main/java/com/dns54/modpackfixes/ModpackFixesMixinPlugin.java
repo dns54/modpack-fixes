@@ -27,7 +27,6 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
             case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
             case "ApothEnchHealingSlotMixin" -> isModLoaded("apothic_enchanting");
-            case "CccreateRecipeFixMixin" -> isModLoaded("cccreate") && isModLoaded("create") && isModLoaded("computercraft");
             default -> true;
         };
     }

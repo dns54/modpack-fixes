@@ -9,8 +9,7 @@
     "FrostifulEntityTypesMixin",
     "ScorchfulPointsOfInterestMixin",
     "JsonBomStripMixin",
-    "ApothEnchHealingSlotMixin",
-    "CccreateRecipeFixMixin"
+    "ApothEnchHealingSlotMixin"
   ],
   "client": [
     "ExposureKubeJSCompatMixin",

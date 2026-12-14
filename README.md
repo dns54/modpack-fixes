@@ -36,14 +36,10 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Apothic Enchanting `1.6.4`'s Life Mending handler (`ApothEnchEvents#lambda$healing$5`) calls `owner.setItemSlot(inSlot, stack)` after updating item damage in-place. For non-hand / non-humanoid-armor slots (such as `EquipmentSlot.BODY` or modded slots), vanilla `Player#setItemSlot` is a no-op, but BaguetteLib's `PlayerEquipmentMixin` intercepts it and passes slot `-1` (or throws `ArrayIndexOutOfBoundsException` for extended slots), causing server tick/login crash loops.
    - **Fix:** Guards the `LivingEntity#setItemSlot` call in `ApothEnchEvents#lambda$healing$5` to skip non-vanilla equipment slots (anything other than `MAINHAND`, `OFFHAND`, `FEET`, `LEGS`, `CHEST`, `HEAD`) on `Player` instances.
 
-9. **Create: ComputerCraft Recipes broken recipes** (`CccreateRecipeFixMixin` + `CccreateRecipeFix`)
-   - **Bug:** `cccreate` `1.0.0` ships three broken recipes: `computercraft:computer_advanced_upgrade` outputs non-existent `computercraft:air` (parse error on every load), `computercraft:turtle_advanced_upgrade` sets `transitional_item` to the final output `computercraft:turtle_advanced` (1-step craft exploit / mismatched sequence), and `computercraft:wireless_modem_advanced` uses `create:redstone_link` as its `transitional_item` and sequence steps instead of `computercraft:wireless_modem_normal`.
-   - **Fix:** Patches all three recipe JSON entries at `HEAD` of `RecipeManager#apply` before parsing.
-
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.1.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.2.jar`.
