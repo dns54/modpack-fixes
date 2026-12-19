@@ -28,14 +28,10 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Apothic Combat `1.2.1` cancels Better Combat's `WeaponAttributeTooltip#modifyTooltip` at `HEAD`, inadvertently dropping the `"Two-Handed"` tooltip line. Additionally, `TooltipHandler#createModifierComponents` formats `ADD_MULTIPLIED_BASE`/`ADD_MULTIPLIED_TOTAL` reach modifiers without multiplying by `100` (displaying `+0.1%` instead of `+10%`).
    - **Fix:** Restores Better Combat's `"Two-Handed"` tooltip line via cached `MethodHandle` lookups when missing, and scales non-`ADD_VALUE` reach modifier amounts by `100` before formatting.
 
-7. **Apothic Enchanting × BaguetteLib Life Mending equipment slot crash** (`ApothEnchHealingSlotMixin`)
-   - **Bug:** Apothic Enchanting `1.6.4`'s Life Mending handler (`ApothEnchEvents#lambda$healing$5`) calls `owner.setItemSlot(inSlot, stack)` after updating item damage in-place. For non-hand / non-humanoid-armor slots (such as `EquipmentSlot.BODY` or modded slots), vanilla `Player#setItemSlot` is a no-op, but BaguetteLib's `PlayerEquipmentMixin` intercepts it and passes slot `-1` (or throws `ArrayIndexOutOfBoundsException` for extended slots), causing server tick/login crash loops.
-   - **Fix:** Guards the `LivingEntity#setItemSlot` call in `ApothEnchEvents#lambda$healing$5` to skip non-vanilla equipment slots (anything other than `MAINHAND`, `OFFHAND`, `FEET`, `LEGS`, `CHEST`, `HEAD`) on `Player` instances.
-
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.3.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.4.jar`.

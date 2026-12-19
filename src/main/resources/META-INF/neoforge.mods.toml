@@ -74,10 +74,3 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-modId = "apothic_enchanting"
-type = "optional"
-versionRange = "[0,)"
-ordering = "NONE"
-side = "BOTH"

@@ -25,7 +25,6 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "ExposureKubeJSCompatMixin" -> isModLoaded("exposure") && isModLoaded("kubejs");
             case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
             case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
-            case "ApothEnchHealingSlotMixin" -> isModLoaded("apothic_enchanting");
             default -> true;
         };
     }
