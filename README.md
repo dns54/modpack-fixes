@@ -28,10 +28,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Apothic Combat `1.2.1` cancels Better Combat's `WeaponAttributeTooltip#modifyTooltip` at `HEAD`, inadvertently dropping the `"Two-Handed"` tooltip line. Additionally, `TooltipHandler#createModifierComponents` formats `ADD_MULTIPLIED_BASE`/`ADD_MULTIPLIED_TOTAL` reach modifiers without multiplying by `100` (displaying `+0.1%` instead of `+10%`).
    - **Fix:** Restores Better Combat's `"Two-Handed"` tooltip line via cached `MethodHandle` lookups when missing, and scales non-`ADD_VALUE` reach modifier amounts by `100` before formatting.
 
+7. **Accessories × Sodium `0.8.14+` `AbstractMethodError` (`sodium$push`) breaking GUI/HUD rendering** (`AccessoriesSodiumVertexWriterMixin`)
+   - **Bug:** Accessories `1.1.0-beta.54` mixes Sodium's `VertexBufferWriter` interface into `MPOATVConstructingVertexConsumer` using the old Sodium `0.6–0.8.12` method name `push`, while Sodium `0.8.14+` (including `0.8.15`) renamed the interface method to `sodium$push`. Rendering any 3D accessory preview inside the inventory or Accessories screen triggers `AbstractMethodError: sodium$push`, aborting rendering mid-frame and leaving GUI and HUD rendering broken.
+   - **Fix:** Supplies `sodium$push(MemoryStack, long, int, VertexFormat)` on `MPOATVConstructingVertexConsumer` (reading vertex positions via `MemoryUtil` and forwarding them to `addVertex`). Gated via ASM class-header inspection in `ModpackFixesMixinPlugin` so it only applies when Sodium declares `sodium$push`, Accessories still lacks it, and the standalone `accessories_sodium_fix` mod is not installed.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.4.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.5.jar`.

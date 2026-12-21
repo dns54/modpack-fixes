@@ -12,7 +12,8 @@
   ],
   "client": [
     "ExposureKubeJSCompatMixin",
-    "ApothicCombatTooltipMixin"
+    "ApothicCombatTooltipMixin",
+    "AccessoriesSodiumVertexWriterMixin"
   ],
   "injectors": {
     "defaultRequire": 1
