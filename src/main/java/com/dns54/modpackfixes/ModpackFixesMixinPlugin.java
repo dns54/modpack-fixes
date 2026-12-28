@@ -44,6 +44,7 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
             case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
             case "AccessoriesSodiumVertexWriterMixin" -> shouldApplyAccessoriesSodiumFix();
+            case "AccessoriesInventoryButtonMixin" -> isModLoaded("accessories") && isModLoaded("aether");
             default -> true;
         };
     }

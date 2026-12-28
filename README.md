@@ -32,10 +32,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Accessories `1.1.0-beta.54` mixes Sodium's `VertexBufferWriter` interface into `MPOATVConstructingVertexConsumer` using the old Sodium `0.6–0.8.12` method name `push`, while Sodium `0.8.14+` (including `0.8.15`) renamed the interface method to `sodium$push`. Rendering any 3D accessory preview inside the inventory or Accessories screen triggers `AbstractMethodError: sodium$push`, aborting rendering mid-frame and leaving GUI and HUD rendering broken.
    - **Fix:** Supplies `sodium$push(MemoryStack, long, int, VertexFormat)` on `MPOATVConstructingVertexConsumer` (reading vertex positions via `MemoryUtil` and forwarding them to `addVertex`). Gated via ASM class-header inspection in `ModpackFixesMixinPlugin` so it only applies when Sodium declares `sodium$push`, Accessories still lacks it, and the standalone `accessories_sodium_fix` mod is not installed.
 
+8. **Accessories × Apothic Attributes overlapping inventory buttons** (`AccessoriesInventoryButtonMixin`)
+   - **Bug:** Accessories (bundled with The Aether) adds its own button to the survival and creative inventories with no config option to turn it off. It overlaps Apothic Attributes' button in its default position and duplicates The Aether's accessories button.
+   - **Fix:** Cancels `AccessoriesClient#initLayer`, which only registers that button. The Accessories keybind and The Aether's own button still work. Only applies when both Accessories and The Aether are installed.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.5.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.6.jar`.
