@@ -22,7 +22,7 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
 
 5. **Farmer's Spell 'n Spell Book UTF-8 BOM advancement JSON failures** (`JsonBomStripMixin`)
    - **Bug:** Farmer's Spell 'n Spell Book `1.0.7.1` ships 19 of 20 advancement JSON files (including `root.json`) with a leading UTF-8 BOM (`U+FEFF`), which `SimpleJsonResourceReloadListener#scanDirectory` rejects via strict `GsonHelper.fromJson`, spamming 19 reload parse errors and breaking the advancement tree.
-   - **Fix:** Wraps `Resource#openAsReader()` in `SimpleJsonResourceReloadListener#scanDirectory` to strip a leading `U+FEFF` if present.
+   - **Fix:** Wraps `Resource#openAsReader()` in `SimpleJsonResourceReloadListener#scanDirectory` to strip a leading `U+FEFF` if present. `mark`/`reset` is only used on a plain `BufferedReader`; any other reader (e.g. Flerovium `1.2.1`'s `RetainedUtf8BufferedReader`, which overrides `read` but not `mark`/`reset`) gets its first character pushed back via `PushbackFirstCharReader`. Before this, the two together dropped the opening `{` of every JSON file, so the first resource reload failed (`Not a JSON object: "id"`) and the game hung at 99% on the vanilla loading screen.
 
 6. **Apothic Combat missing Two-Handed tooltip & unscaled `%` reach modifiers** (`ApothicCombatTooltipMixin` + `ApothicCombatHelper`)
    - **Bug:** Apothic Combat `1.2.1` cancels Better Combat's `WeaponAttributeTooltip#modifyTooltip` at `HEAD`, inadvertently dropping the `"Two-Handed"` tooltip line. Additionally, `TooltipHandler#createModifierComponents` formats `ADD_MULTIPLIED_BASE`/`ADD_MULTIPLIED_TOTAL` reach modifiers without multiplying by `100` (displaying `+0.1%` instead of `+10%`).
@@ -42,4 +42,4 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.6.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.7.jar`.
