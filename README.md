@@ -36,10 +36,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Accessories (bundled with The Aether) adds its own button to the survival and creative inventories with no config option to turn it off. It overlaps Apothic Attributes' button in its default position and duplicates The Aether's accessories button.
    - **Fix:** Cancels `AccessoriesClient#initLayer`, which only registers that button. The Accessories keybind and The Aether's own button still work. Only applies when both Accessories and The Aether are installed.
 
+9. **VanillaBackport locator bar markers hidden behind the HUD** (`VanillaBackportLocatorBarMixin` + `LocatorBarLayer`)
+   - **Bug:** VanillaBackport `1.2.2` draws the locator bar background in the experience bar layer, but its waypoint markers from `RenderGuiEvent.Post`, where the pose is back at `z=0`, behind every HUD layer. The bar hides the coloured middle of each marker and only slivers of its black outline show. The markers also stay visible while the HUD is hidden with F1. Reported upstream as [#531](https://github.com/ItsBlackGear/VanillaBackport/issues/531).
+   - **Fix:** Cancels `LocatorBarRenderer#bootstrap` (which only registers those listeners) and draws the markers from a GUI layer registered above `EXPERIENCE_LEVEL`, matching the 1.21.6 draw order, and only while the HUD is visible. Skipped if a future VanillaBackport version removes any of the renderer methods it relies on.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.7.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.8.jar`.

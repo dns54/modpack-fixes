@@ -14,7 +14,8 @@
     "ExposureKubeJSCompatMixin",
     "ApothicCombatTooltipMixin",
     "AccessoriesSodiumVertexWriterMixin",
-    "AccessoriesInventoryButtonMixin"
+    "AccessoriesInventoryButtonMixin",
+    "VanillaBackportLocatorBarMixin"
   ],
   "injectors": {
     "defaultRequire": 1

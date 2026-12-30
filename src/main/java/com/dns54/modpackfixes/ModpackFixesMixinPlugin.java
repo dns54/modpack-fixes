@@ -25,6 +25,9 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             "io/wispforest/accessories/client/MPOATVConstructingVertexConsumer";
     private static final String ACCESSORIES_MPOATV_SODIUM_MIXIN =
             "io/wispforest/accessories/mixin/sodium/MPOATVConstructingVertexConsumerMixin_SodiumImpl";
+    private static final String VANILLABACKPORT_LOCATOR_BAR_RENDERER =
+            "com/blackgear/vanillabackport/client/api/modules/waypoints/LocatorBarRenderer";
+    private static final String GUI_GRAPHICS_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;)V";
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -45,8 +48,21 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "ApothicCombatTooltipMixin" -> isModLoaded("apothiccombat") && isModLoaded("bettercombat");
             case "AccessoriesSodiumVertexWriterMixin" -> shouldApplyAccessoriesSodiumFix();
             case "AccessoriesInventoryButtonMixin" -> isModLoaded("accessories") && isModLoaded("aether");
+            case "VanillaBackportLocatorBarMixin" -> shouldApplyLocatorBarFix();
             default -> true;
         };
+    }
+
+    private static boolean shouldApplyLocatorBarFix() {
+        if (!isModLoaded("vanillabackport")) {
+            return false;
+        }
+        ClassNode rendererNode = readClassNode("vanillabackport", VANILLABACKPORT_LOCATOR_BAR_RENDERER);
+        return rendererNode != null
+                && hasMethod(rendererNode, "bootstrap", "()V")
+                && hasMethod(rendererNode, "renderBackground", GUI_GRAPHICS_DESC)
+                && hasMethod(rendererNode, "renderWaypoints", GUI_GRAPHICS_DESC)
+                && hasMethod(rendererNode, "shouldHideBackgroundForHud", "()Z");
     }
 
     private static boolean shouldApplyAccessoriesSodiumFix() {
