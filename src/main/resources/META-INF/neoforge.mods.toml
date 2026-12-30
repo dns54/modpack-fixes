@@ -102,3 +102,17 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "aethersdelight"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "farmersdelight"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"

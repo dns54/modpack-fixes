@@ -40,10 +40,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** VanillaBackport `1.2.2` draws the locator bar background in the experience bar layer, but its waypoint markers from `RenderGuiEvent.Post`, where the pose is back at `z=0`, behind every HUD layer. The bar hides the coloured middle of each marker and only slivers of its black outline show. The markers also stay visible while the HUD is hidden with F1. Reported upstream as [#531](https://github.com/ItsBlackGear/VanillaBackport/issues/531).
    - **Fix:** Cancels `LocatorBarRenderer#bootstrap` (which only registers those listeners) and draws the markers from a GUI layer registered above `EXPERIENCE_LEVEL`, matching the 1.21.6 draw order, and only while the HUD is visible. Skipped if a future VanillaBackport version removes any of the renderer methods it relies on.
 
+10. **Aether's Delight holystone stove ticking crash** (`AethersDelightStoveMixin`)
+   - **Bug:** When anything covers the top of a holystone stove (e.g. a cooking pot), Aether's Delight `0.1.4.2`'s `HolystoneStoveBlockEntity#cookingTick` calls `ItemUtils.isInventoryEmpty`, which Farmer's Delight `1.3.4` no longer has. The `NoSuchMethodError` crashes the game, and crashes it again every time the world is loaded. Reported upstream as [#16](https://github.com/zjjohn121110/Aethers-Delight/issues/16).
+   - **Fix:** Redirects that call to an equivalent check of the stove's slots. Skipped if Farmer's Delight has the method.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.8.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.9.jar`.

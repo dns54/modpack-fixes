@@ -27,6 +27,9 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             "io/wispforest/accessories/mixin/sodium/MPOATVConstructingVertexConsumerMixin_SodiumImpl";
     private static final String VANILLABACKPORT_LOCATOR_BAR_RENDERER =
             "com/blackgear/vanillabackport/client/api/modules/waypoints/LocatorBarRenderer";
+    private static final String FARMERSDELIGHT_ITEM_UTILS =
+            "vectorwing/farmersdelight/common/utility/ItemUtils";
+    private static final String ITEM_HANDLER_PREDICATE_DESC = "(Lnet/neoforged/neoforge/items/IItemHandler;)Z";
     private static final String GUI_GRAPHICS_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;)V";
 
     @Override
@@ -49,6 +52,7 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "AccessoriesSodiumVertexWriterMixin" -> shouldApplyAccessoriesSodiumFix();
             case "AccessoriesInventoryButtonMixin" -> isModLoaded("accessories") && isModLoaded("aether");
             case "VanillaBackportLocatorBarMixin" -> shouldApplyLocatorBarFix();
+            case "AethersDelightStoveMixin" -> shouldApplyHolystoneStoveFix();
             default -> true;
         };
     }
@@ -63,6 +67,15 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
                 && hasMethod(rendererNode, "renderBackground", GUI_GRAPHICS_DESC)
                 && hasMethod(rendererNode, "renderWaypoints", GUI_GRAPHICS_DESC)
                 && hasMethod(rendererNode, "shouldHideBackgroundForHud", "()Z");
+    }
+
+    private static boolean shouldApplyHolystoneStoveFix() {
+        if (!isModLoaded("aethersdelight") || !isModLoaded("farmersdelight")) {
+            return false;
+        }
+        ClassNode itemUtilsNode = readClassNode("farmersdelight", FARMERSDELIGHT_ITEM_UTILS);
+        return itemUtilsNode != null
+                && !hasMethod(itemUtilsNode, "isInventoryEmpty", ITEM_HANDLER_PREDICATE_DESC);
     }
 
     private static boolean shouldApplyAccessoriesSodiumFix() {
