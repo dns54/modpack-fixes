@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "ascended_quark:vertical_sunroot_planks" },
+    { "type": "neoforge:item_exists", "item": "deep_aether:sunroot_planks" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [{ "item": "ascended_quark:vertical_sunroot_planks" }],
+  "result": { "count": 1, "id": "deep_aether:sunroot_planks" }
+}

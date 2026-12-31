@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "ascended_quark:vertical_skyroot_planks" },
+    { "type": "neoforge:item_exists", "item": "aether:skyroot_planks" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [{ "item": "ascended_quark:vertical_skyroot_planks" }],
+  "result": { "count": 1, "id": "aether:skyroot_planks" }
+}

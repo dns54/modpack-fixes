@@ -44,10 +44,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** When anything covers the top of a holystone stove (e.g. a cooking pot), Aether's Delight `0.1.4.2`'s `HolystoneStoveBlockEntity#cookingTick` calls `ItemUtils.isInventoryEmpty`, which Farmer's Delight `1.3.4` no longer has. The `NoSuchMethodError` crashes the game, and crashes it again every time the world is loaded. Reported upstream as [#16](https://github.com/zjjohn121110/Aethers-Delight/issues/16).
    - **Fix:** Redirects that call to an equivalent check of the stove's slots. Skipped if Farmer's Delight has the method.
 
+11. **Ascended Quark × Every Compat missing Aether wood recipes** (`AscendedQuarkAntiOverlapMixin` + `EveryCompatAetherHedgeRecipeMixin`)
+   - **Bug:** Ascended Quark `1.1.7` turns off its Skyroot and Deep Aether wood modules when Every Compat is installed. That removes their recipes but leaves their blocks registered, so Every Compat `2.11.66` skips making its own versions. The chests, ladders, posts, hedges, leaf carpets, hollow logs, vertical planks and vertical slabs end up with no recipe from either mod.
+   - **Fix:** Removes `everycomp` from the anti-overlap list of Ascended Quark's modules, so they stay on (they can still be turned off in its config). Every Compat's five duplicate Aether hedges (crystal, crystal fruit, golden oak, holiday, decorated holiday) are only craftable while Ascended Quark's are off, since both recipes use the same ingredients. Also adds working recipes for turning vertical planks back into planks, because Ascended Quark's own have no ingredients and fail to load (it still logs six `No ingredients for shapeless recipe` errors).
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.9.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.10.jar`.

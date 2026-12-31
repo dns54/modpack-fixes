@@ -116,3 +116,17 @@ type = "optional"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ascended_quark"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "everycomp"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
