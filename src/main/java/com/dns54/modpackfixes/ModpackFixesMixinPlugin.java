@@ -53,8 +53,6 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "AccessoriesInventoryButtonMixin" -> isModLoaded("accessories") && isModLoaded("aether");
             case "VanillaBackportLocatorBarMixin" -> shouldApplyLocatorBarFix();
             case "AethersDelightStoveMixin" -> shouldApplyHolystoneStoveFix();
-            case "AscendedQuarkAntiOverlapMixin", "EveryCompatAetherHedgeRecipeMixin" ->
-                    isModLoaded("ascended_quark") && isModLoaded("everycomp");
             case "FlywheelGlFenceMixin" -> isModLoaded("flywheel");
             default -> true;
         };

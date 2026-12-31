@@ -9,9 +9,7 @@
     "FrostifulEntityTypesMixin",
     "ScorchfulPointsOfInterestMixin",
     "JsonBomStripMixin",
-    "AethersDelightStoveMixin",
-    "AscendedQuarkAntiOverlapMixin",
-    "EveryCompatAetherHedgeRecipeMixin"
+    "AethersDelightStoveMixin"
   ],
   "client": [
     "ExposureKubeJSCompatMixin",

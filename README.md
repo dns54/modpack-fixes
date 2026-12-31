@@ -44,17 +44,9 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** When anything covers the top of a holystone stove (e.g. a cooking pot), Aether's Delight `0.1.4.2`'s `HolystoneStoveBlockEntity#cookingTick` calls `ItemUtils.isInventoryEmpty`, which Farmer's Delight `1.3.4` no longer has. The `NoSuchMethodError` crashes the game, and crashes it again every time the world is loaded. Reported upstream as [#16](https://github.com/zjjohn121110/Aethers-Delight/issues/16).
    - **Fix:** Redirects that call to an equivalent check of the stove's slots. Skipped if Farmer's Delight has the method.
 
-11. **Ascended Quark × Every Compat missing Aether wood recipes** (`AscendedQuarkAntiOverlapMixin` + `EveryCompatAetherHedgeRecipeMixin`)
-   - **Bug:** Ascended Quark `1.1.7` turns off its Skyroot and Deep Aether wood modules when Every Compat is installed. That removes their recipes but leaves their blocks registered, so Every Compat `2.11.66` skips making its own versions. The chests, ladders, posts, hedges, leaf carpets, hollow logs, vertical planks and vertical slabs end up with no recipe from either mod.
-   - **Fix:** Removes `everycomp` from the anti-overlap list of Ascended Quark's modules, so they stay on (they can still be turned off in its config). Every Compat's five duplicate Aether hedges (crystal, crystal fruit, golden oak, holiday, decorated holiday) are only craftable while Ascended Quark's are off, since both recipes use the same ingredients. Also adds working recipes for turning vertical planks back into planks, because Ascended Quark's own have no ingredients and fail to load (it still logs six `No ingredients for shapeless recipe` errors).
-
-12. **Flywheel native memory corruption when polling GPU fences** (`FlywheelGlFenceMixin`)
+11. **Flywheel native memory corruption when polling GPU fences** (`FlywheelGlFenceMixin`)
    - **Bug:** Flywheel `1.0.6` (bundled with Create) allocates the result of `GlFence#isSignaled` with `ncalloc(4, 0, 4)`, which reserves zero bytes. `glGetSynciv` still writes a 4-byte status there. When nothing else is on LWJGL's memory stack, the write lands past the end of its buffer and corrupts the native memory after it, which can crash the JVM at random (e.g. `SIGBUS` in a compiler thread at an address ending in `9119`, the value of `GL_SIGNALED`).
    - **Fix:** Allocates one element instead of zero.
-
-13. **Ascended Quark missing recipes** (`packs/ascended_quark_recipes`)
-   - **Bug:** Ascended Quark `1.1.7` lost recipes in its port to 1.21.1. The goldenleaf berries crate's is still in the old `recipes/` folder, which 1.21 ignores. The Deep Aether bookshelves, polished icestone, icestone bricks, quicksoil bricks and quicksoil framed glass panes have none at all, and neither do the Deep Aether stone vertical slabs. Its crates and skyroot stick block can't be unpacked.
-   - **Fix:** Adds the recipes in a built-in data pack that only loads with Ascended Quark. They follow its 1.20.1 recipes where those exist, respect its and Quark's config, and give way to Ascended Quark's own if it adds them back under the same names.
 
 ## Building
 
@@ -62,4 +54,4 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.12.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.13.jar`.
