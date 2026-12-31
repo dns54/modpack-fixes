@@ -48,10 +48,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Ascended Quark `1.1.7` turns off its Skyroot and Deep Aether wood modules when Every Compat is installed. That removes their recipes but leaves their blocks registered, so Every Compat `2.11.66` skips making its own versions. The chests, ladders, posts, hedges, leaf carpets, hollow logs, vertical planks and vertical slabs end up with no recipe from either mod.
    - **Fix:** Removes `everycomp` from the anti-overlap list of Ascended Quark's modules, so they stay on (they can still be turned off in its config). Every Compat's five duplicate Aether hedges (crystal, crystal fruit, golden oak, holiday, decorated holiday) are only craftable while Ascended Quark's are off, since both recipes use the same ingredients. Also adds working recipes for turning vertical planks back into planks, because Ascended Quark's own have no ingredients and fail to load (it still logs six `No ingredients for shapeless recipe` errors).
 
+12. **Flywheel native memory corruption when polling GPU fences** (`FlywheelGlFenceMixin`)
+   - **Bug:** Flywheel `1.0.6` (bundled with Create) allocates the result of `GlFence#isSignaled` with `ncalloc(4, 0, 4)`, which reserves zero bytes. `glGetSynciv` still writes a 4-byte status there. When nothing else is on LWJGL's memory stack, the write lands past the end of its buffer and corrupts the native memory after it, which can crash the JVM at random (e.g. `SIGBUS` in a compiler thread at an address ending in `9119`, the value of `GL_SIGNALED`).
+   - **Fix:** Allocates one element instead of zero.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.10.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.11.jar`.

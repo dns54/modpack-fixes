@@ -18,7 +18,8 @@
     "ApothicCombatTooltipMixin",
     "AccessoriesSodiumVertexWriterMixin",
     "AccessoriesInventoryButtonMixin",
-    "VanillaBackportLocatorBarMixin"
+    "VanillaBackportLocatorBarMixin",
+    "FlywheelGlFenceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

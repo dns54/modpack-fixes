@@ -55,6 +55,7 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "AethersDelightStoveMixin" -> shouldApplyHolystoneStoveFix();
             case "AscendedQuarkAntiOverlapMixin", "EveryCompatAetherHedgeRecipeMixin" ->
                     isModLoaded("ascended_quark") && isModLoaded("everycomp");
+            case "FlywheelGlFenceMixin" -> isModLoaded("flywheel");
             default -> true;
         };
     }
