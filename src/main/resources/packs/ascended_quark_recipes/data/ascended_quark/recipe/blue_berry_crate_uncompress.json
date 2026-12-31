@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "ascended_quark:blue_berry_crate"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "aether:blue_berry"
+  }
+}

@@ -52,10 +52,14 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Flywheel `1.0.6` (bundled with Create) allocates the result of `GlFence#isSignaled` with `ncalloc(4, 0, 4)`, which reserves zero bytes. `glGetSynciv` still writes a 4-byte status there. When nothing else is on LWJGL's memory stack, the write lands past the end of its buffer and corrupts the native memory after it, which can crash the JVM at random (e.g. `SIGBUS` in a compiler thread at an address ending in `9119`, the value of `GL_SIGNALED`).
    - **Fix:** Allocates one element instead of zero.
 
+13. **Ascended Quark missing recipes** (`packs/ascended_quark_recipes`)
+   - **Bug:** Ascended Quark `1.1.7` lost recipes in its port to 1.21.1. The goldenleaf berries crate's is still in the old `recipes/` folder, which 1.21 ignores. The Deep Aether bookshelves, polished icestone, icestone bricks, quicksoil bricks and quicksoil framed glass panes have none at all, and neither do the Deep Aether stone vertical slabs. Its crates and skyroot stick block can't be unpacked.
+   - **Fix:** Adds the recipes in a built-in data pack that only loads with Ascended Quark. They follow its 1.20.1 recipes where those exist, respect its and Quark's config, and give way to Ascended Quark's own if it adds them back under the same names.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.11.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.12.jar`.

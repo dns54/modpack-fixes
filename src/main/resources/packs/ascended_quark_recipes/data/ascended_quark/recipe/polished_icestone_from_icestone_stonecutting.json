@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "zeta:flag",
+      "flag": "icestone_bricks"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aether:icestone"
+  },
+  "result": {
+    "count": 1,
+    "id": "ascended_quark:polished_icestone"
+  }
+}

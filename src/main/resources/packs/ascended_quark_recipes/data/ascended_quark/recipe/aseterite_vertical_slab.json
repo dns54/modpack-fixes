@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "deep_aether"
+    },
+    {
+      "type": "zeta:flag",
+      "flag": "vertical_slabs"
+    },
+    {
+      "type": "zeta:flag",
+      "flag": "deep_aether_vertical_slab"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "deep_aether:aseterite_slab"
+    }
+  },
+  "pattern": [
+    "#",
+    "#",
+    "#"
+  ],
+  "result": {
+    "count": 3,
+    "id": "ascended_quark:aseterite_vertical_slab"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "deep_aether"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "ascended_quark:goldenleaf_berries_crate"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "deep_aether:goldenleaf_berries"
+  }
+}
