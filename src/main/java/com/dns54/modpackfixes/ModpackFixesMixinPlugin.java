@@ -10,6 +10,7 @@ import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -30,6 +31,17 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String FARMERSDELIGHT_ITEM_UTILS =
             "vectorwing/farmersdelight/common/utility/ItemUtils";
     private static final String ITEM_HANDLER_PREDICATE_DESC = "(Lnet/neoforged/neoforge/items/IItemHandler;)Z";
+    private static final String LODESTONE_RENDER_HANDLER =
+            "team/lodestar/lodestone/handlers/LodestoneRenderHandler";
+    private static final String LODESTONE_BUFFER_SOURCE =
+            "team/lodestar/lodestone/systems/rendering/buffer/LodestoneBufferSource";
+    private static final String LODESTONE_PARTICLE_RENDER_TYPE =
+            "team/lodestar/lodestone/systems/particle/render_types/LodestoneWorldParticleRenderType";
+    private static final String KUBEJS_HIGHLIGHT_RENDERER =
+            "dev/latvian/mods/kubejs/client/highlight/HighlightRenderer";
+    private static final String VELVET_DEPTH_MIXIN =
+            "dev/cammiescorner/velvet/mixin/client/gl/DepthRenderTargetMixin";
+    private static final String MINECRAFT_DESC = "(Lnet/minecraft/client/Minecraft;)V";
     private static final String GUI_GRAPHICS_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;)V";
 
     @Override
@@ -53,6 +65,13 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "VanillaBackportLocatorBarMixin" -> shouldApplyLocatorBarFix();
             case "AethersDelightStoveMixin" -> shouldApplyHolystoneStoveFix();
             case "FlywheelGlFenceMixin" -> isModLoaded("flywheel");
+            case "IronsSpellsInvisibilityMixin" -> isModLoaded("irons_spellbooks");
+            case "LodestoneDepthCopyMixin", "LodestoneBufferUseMixin", "LodestoneParticleUseMixin" ->
+                    shouldApplyLodestoneDepthFix();
+            case "KubeJSHighlightMixin" -> shouldApplyKubeJSHighlightFix();
+            case "FieldGuideJadeMixin" -> isModLoaded("fieldguide") && isModLoaded("jade");
+            case "AetherCapeMixin" -> isModLoaded("aether");
+            case "VelvetDepthCopyMixin" -> shouldApplyVelvetDepthFix();
             default -> true;
         };
     }
@@ -67,6 +86,49 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
                 && hasMethod(rendererNode, "renderBackground", GUI_GRAPHICS_DESC)
                 && hasMethod(rendererNode, "renderWaypoints", GUI_GRAPHICS_DESC)
                 && hasMethod(rendererNode, "shouldHideBackgroundForHud", "()Z");
+    }
+
+    /** All three or none: without both markers the copy would be skipped while it is needed. */
+    private static boolean shouldApplyLodestoneDepthFix() {
+        if (!isModLoaded("lodestone")) {
+            return false;
+        }
+        ClassNode handler = readClassNode("lodestone", LODESTONE_RENDER_HANDLER);
+        ClassNode bufferSource = readClassNode("lodestone", LODESTONE_BUFFER_SOURCE);
+        ClassNode particleType = readClassNode("lodestone", LODESTONE_PARTICLE_RENDER_TYPE);
+        return handler != null
+                && bufferSource != null
+                && particleType != null
+                && hasMethod(handler, "copyDepthBuffer", "(Lcom/mojang/blaze3d/pipeline/RenderTarget;)V")
+                && hasMethod(bufferSource, "getBuffer",
+                        "(Lnet/minecraft/client/renderer/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
+                && hasMethod(particleType, "begin",
+                        "(Lcom/mojang/blaze3d/vertex/Tesselator;Lnet/minecraft/client/renderer/texture/TextureManager;)"
+                                + "Lcom/mojang/blaze3d/vertex/BufferBuilder;");
+    }
+
+    private static boolean shouldApplyKubeJSHighlightFix() {
+        if (!isModLoaded("kubejs")) {
+            return false;
+        }
+        ClassNode renderer = readClassNode("kubejs", KUBEJS_HIGHLIGHT_RENDERER);
+        return renderer != null
+                && hasMethod(renderer, "clearBuffers", MINECRAFT_DESC)
+                && hasMethod(renderer, "updateDepth", MINECRAFT_DESC)
+                && hasField(renderer, "actualKey", "Z")
+                && hasField(renderer, "hoveredSlots", "Ljava/util/Set;")
+                && hasField(renderer, "highlightedEntities", "Lit/unimi/dsi/fastutil/objects/Reference2IntMap;")
+                && hasField(renderer, "highlightedBlocks", "Lit/unimi/dsi/fastutil/longs/Long2IntMap;");
+    }
+
+    private static boolean shouldApplyVelvetDepthFix() {
+        if (!isModLoaded("velvet")) {
+            return false;
+        }
+        ClassNode velvetMixin = readClassNode("velvet", VELVET_DEPTH_MIXIN);
+        return velvetMixin != null
+                && hasMethod(velvetMixin, "getStillDepthMap", "()I")
+                && hasMethod(velvetMixin, "freezeDepthMap", "()V");
     }
 
     private static boolean shouldApplyHolystoneStoveFix() {
@@ -160,6 +222,18 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
         }
         for (MethodNode method : node.methods) {
             if (name.equals(method.name) && desc.equals(method.desc)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasField(ClassNode node, String name, String desc) {
+        if (node.fields == null) {
+            return false;
+        }
+        for (FieldNode field : node.fields) {
+            if (name.equals(field.name) && desc.equals(field.desc)) {
                 return true;
             }
         }

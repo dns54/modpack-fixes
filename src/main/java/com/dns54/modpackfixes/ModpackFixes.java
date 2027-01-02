@@ -3,6 +3,7 @@ package com.dns54.modpackfixes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ public final class ModpackFixes {
         if (FMLEnvironment.dist.isClient() && ModList.get().isLoaded("vanillabackport")) {
             modEventBus.addListener(LocatorBarLayer::onRegisterGuiLayers);
         }
+        modEventBus.addListener((FMLLoadCompleteEvent event) -> NestedJarMemory.moveToDiskInBackground());
         LOGGER.info("Modpack Fixes loaded");
     }
 }

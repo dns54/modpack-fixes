@@ -15,7 +15,15 @@
     "AccessoriesSodiumVertexWriterMixin",
     "AccessoriesInventoryButtonMixin",
     "VanillaBackportLocatorBarMixin",
-    "FlywheelGlFenceMixin"
+    "FlywheelGlFenceMixin",
+    "IronsSpellsInvisibilityMixin",
+    "LodestoneDepthCopyMixin",
+    "LodestoneBufferUseMixin",
+    "LodestoneParticleUseMixin",
+    "KubeJSHighlightMixin",
+    "FieldGuideJadeMixin",
+    "AetherCapeMixin",
+    "VelvetDepthCopyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

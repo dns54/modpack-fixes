@@ -1,6 +1,6 @@
 # Modpack Fixes (NeoForge 1.21.1)
 
-Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every patch is gated via `IMixinConfigPlugin` / `ModList` so it only activates when the relevant mod(s) are installed.
+Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.21.1. Every patch is gated via `IMixinConfigPlugin` / `ModList` so it only activates when the relevant mod(s) are installed.
 
 ## Included Fixes
 
@@ -40,10 +40,38 @@ Lightweight bug-fix and interoperability patch mod for NeoForge 1.21.1. Every pa
    - **Bug:** Flywheel `1.0.6` (bundled with Create) allocates the result of `GlFence#isSignaled` with `ncalloc(4, 0, 4)`, which reserves zero bytes. `glGetSynciv` still writes a 4-byte status there. When nothing else is on LWJGL's memory stack, the write lands past the end of its buffer and corrupts the native memory after it, which can crash the JVM at random (e.g. `SIGBUS` in a compiler thread at an address ending in `9119`, the value of `GL_SIGNALED`).
    - **Fix:** Allocates one element instead of zero.
 
+10. **Iron's Spells 'n Spellbooks ring search on every invisibility check** (`IronsSpellsInvisibilityMixin`)
+   - **Bug:** Iron's Spells `3.16.5` searches the player's curios for its invisibility ring at the start of every `Entity#isInvisibleTo` call, for every entity, including each one on Xaero's radar.
+   - **Fix:** Skips the search for entities that aren't invisible, where the answer is `false` either way. The ring still reveals invisible entities.
+
+11. **Lodestone depth copy on every frame** (`LodestoneDepthCopyMixin`, `LodestoneBufferUseMixin`, `LodestoneParticleUseMixin` + `LodestoneDepth`)
+   - **Bug:** Lodestone `1.8.2` copies the scene depth every frame, even when none of its effects are drawn.
+   - **Fix:** Copies only after something used a Lodestone buffer or particle type. Applied only if all three classes still have the methods it relies on.
+
+12. **KubeJS highlight buffers prepared on every frame** (`KubeJSHighlightMixin`)
+   - **Bug:** KubeJS `2101.7.2` clears two highlight framebuffers and copies the scene depth every frame, even when nothing is highlighted.
+   - **Fix:** Skips that while nothing is highlighted and the highlight key isn't held. The first idle frame after a highlight still clears.
+
+13. **Field Guide unused Jade lookup** (`FieldGuideJadeMixin` + `FieldGuideHelper`)
+   - **Bug:** Field Guide `2.0.0` looks up whether the block or entity in Jade's tooltip is undiscovered on every update, but only uses the answer when `hideUndiscoveredInJade` is on.
+   - **Fix:** Skips the lookup while that setting is off.
+
+14. **The Aether cape lookup through the common thread pool** (`AetherCapeMixin`)
+   - **Bug:** The Aether `1.5.10` reads the first cape slot with a parallel stream, several times per player per frame.
+   - **Fix:** Uses a sequential stream, which returns the same item.
+
+15. **Velvet depth copy that nothing reads** (`VelvetDepthCopyMixin`)
+   - **Bug:** Velvet `0.5.1` copies the scene depth after every frame for mods that read it through `getStillDepthMap`, even if none do.
+   - **Fix:** Starts copying only once a mod asks for that texture, so its first frame can be out of date.
+
+16. **NeoForge keeps nested jars in memory** (`NestedJarMemory` + `MappedJarChannel`)
+   - **Bug:** NeoForge opens each jar nested inside a mod about three times, including ones it then doesn't use. The JDK reads a zip inside a zip fully into memory, and the copies are never released (292 MB with 242 nested jars).
+   - **Fix:** After loading, writes each distinct jar once to a file in `.cache/modpack_fixes`, verifies it, maps it, and points the open zip file systems at it. If anything fails before that, NeoForge's copies stay in place.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.14.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.15.jar`.
