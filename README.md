@@ -40,33 +40,33 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
    - **Bug:** Flywheel `1.0.6` (bundled with Create) allocates the result of `GlFence#isSignaled` with `ncalloc(4, 0, 4)`, which reserves zero bytes. `glGetSynciv` still writes a 4-byte status there. When nothing else is on LWJGL's memory stack, the write lands past the end of its buffer and corrupts the native memory after it, which can crash the JVM at random (e.g. `SIGBUS` in a compiler thread at an address ending in `9119`, the value of `GL_SIGNALED`).
    - **Fix:** Allocates one element instead of zero.
 
-10. **Iron's Spells 'n Spellbooks ring search on every invisibility check** (`IronsSpellsInvisibilityMixin`)
-   - **Bug:** Iron's Spells `3.16.5` searches the player's curios for its invisibility ring at the start of every `Entity#isInvisibleTo` call, for every entity, including each one on Xaero's radar.
-   - **Fix:** Skips the search for entities that aren't invisible, where the answer is `false` either way. The ring still reveals invisible entities.
+10. **Iron's Spells 'n Spellbooks invisibility ring lookup slowing down `isInvisibleTo`** (`IronsSpellsInvisibilityMixin`)
+    - **Bug:** Iron's Spells `3.16.5` injects at the `HEAD` of `Entity#isInvisibleTo` and calls `CurioBaseItem#isEquippedBy` to search the player's curios for the Ring of Invisibility before checking whether the entity is invisible at all. The search runs for every entity that is checked, including every one on Xaero's Minimap radar, and takes a noticeable share of each frame around many mobs.
+    - **Fix:** Returns `false` before Iron's Spells' injector when `Entity#isInvisible` is `false`, which is the result either way. Invisible entities still go through the ring check.
 
-11. **Lodestone depth copy on every frame** (`LodestoneDepthCopyMixin`, `LodestoneBufferUseMixin`, `LodestoneParticleUseMixin` + `LodestoneDepth`)
-   - **Bug:** Lodestone `1.8.2` copies the scene depth every frame, even when none of its effects are drawn.
-   - **Fix:** Copies only after something used a Lodestone buffer or particle type. Applied only if all three classes still have the methods it relies on.
+11. **Lodestone copying the depth buffer every frame** (`LodestoneDepthCopyMixin`, `LodestoneBufferUseMixin`, `LodestoneParticleUseMixin` + `LodestoneDepth`)
+    - **Bug:** Lodestone `1.8.2`'s `LodestoneRenderHandler#render` calls `copyDepthBuffer` every frame, which copies the main `RenderTarget`'s full depth buffer into `LODESTONE_DEPTH_CACHE` even when no Lodestone effect is on screen to read it.
+    - **Fix:** Wraps the `copyDepthFrom` call so it only runs after `LodestoneBufferSource#getBuffer` or `LodestoneWorldParticleRenderType#begin` was called. Skipped if a future Lodestone version removes any of these methods.
 
-12. **KubeJS highlight buffers prepared on every frame** (`KubeJSHighlightMixin`)
-   - **Bug:** KubeJS `2101.7.2` clears two highlight framebuffers and copies the scene depth every frame, even when nothing is highlighted.
-   - **Fix:** Skips that while nothing is highlighted and the highlight key isn't held. The first idle frame after a highlight still clears.
+12. **KubeJS clearing and copying highlight buffers every frame** (`KubeJSHighlightMixin`)
+    - **Bug:** KubeJS `2101.7.2`'s `HighlightRenderer` clears its world and GUI highlight framebuffers (`clearBuffers`) and copies the main depth buffer (`updateDepth`) every frame, even when no slot, entity or block is highlighted.
+    - **Fix:** Cancels both methods while nothing is highlighted and the highlight key isn't held, and still binds the main `RenderTarget` as they would. The first frame after a highlight ends still clears, so an old outline can't stay on screen. Skipped if a future KubeJS version removes any of the methods or fields it relies on.
 
-13. **Field Guide unused Jade lookup** (`FieldGuideJadeMixin` + `FieldGuideHelper`)
-   - **Bug:** Field Guide `2.0.0` looks up whether the block or entity in Jade's tooltip is undiscovered on every update, but only uses the answer when `hideUndiscoveredInJade` is on.
-   - **Fix:** Skips the lookup while that setting is off.
+13. **Field Guide looking up undiscovered entries for Jade with the option off** (`FieldGuideJadeMixin` + `FieldGuideHelper`)
+    - **Bug:** Field Guide `2.0.0`'s `JadeCompat#onTooltipCollected` calls `isLocked` every time Jade collects its tooltip, which looks up the guide entry of the block or entity being looked at. The result only matters when `hideUndiscoveredInJade` is enabled.
+    - **Fix:** Returns `false` from `isLocked` while `hideUndiscoveredInJade` is disabled, which gives the same tooltip. Only applies when both Field Guide and Jade are installed.
 
-14. **The Aether cape lookup through the common thread pool** (`AetherCapeMixin`)
-   - **Bug:** The Aether `1.5.10` reads the first cape slot with a parallel stream, several times per player per frame.
-   - **Fix:** Uses a sequential stream, which returns the same item.
+14. **The Aether reading the cape slot through a parallel stream** (`AetherCapeMixin`)
+    - **Bug:** The Aether `1.5.10`'s `AetherMixinHooks#isCapeVisible` gets the first item of the cape slot and of its cosmetic slot with `StreamSupport.stream(..., true).findFirst()`. Each call hands a one-item lookup to the common thread pool and makes the render thread wait for it.
+    - **Fix:** Passes `false` for the `parallel` argument. `findFirst` returns the same item from a sequential stream.
 
-15. **Velvet depth copy that nothing reads** (`VelvetDepthCopyMixin`)
-   - **Bug:** Velvet `0.5.1` copies the scene depth after every frame for mods that read it through `getStillDepthMap`, even if none do.
-   - **Fix:** Starts copying only once a mod asks for that texture, so its first frame can be out of date.
+15. **Velvet copying the depth buffer every frame for no reader** (`VelvetDepthCopyMixin`)
+    - **Bug:** Velvet `0.5.1` calls `ReadableDepthRenderTarget#freezeDepthMap` every frame, which copies the main `RenderTarget`'s full depth buffer into a texture for mods that read it through `getStillDepthMap`, even when no installed mod does.
+    - **Fix:** Redirects the `glCopyTexSubImage2D` call in `freezeDepthMap` so it only runs once `getStillDepthMap` has been called. The first frame a mod reads the texture can therefore be out of date. Skipped if a future Velvet version removes either method.
 
-16. **NeoForge keeps nested jars in memory** (`NestedJarMemory` + `MappedJarChannel`)
-   - **Bug:** NeoForge opens each jar nested inside a mod about three times, including ones it then doesn't use. The JDK reads a zip inside a zip fully into memory, and the copies are never released (292 MB with 242 nested jars).
-   - **Fix:** After loading, writes each distinct jar once to a file in `.cache/modpack_fixes`, verifies it, maps it, and points the open zip file systems at it. If anything fails before that, NeoForge's copies stay in place.
+16. **NeoForge keeping several copies of every nested jar in memory** (`NestedJarMemory` + `MappedJarChannel`)
+    - **Bug:** NeoForge `21.1.268` opens each jar nested inside a mod (`META-INF/jarjar`) about three times, including older duplicates it then ignores. The JDK's `ZipFileSystem` reads a zip inside another zip fully into a `byte[]`, and NeoForge never closes them, so the copies stay on the heap until the game exits (292 MB in a pack with 242 nested jars).
+    - **Fix:** On `FMLLoadCompleteEvent`, a background thread writes each distinct jar once to a file in `.cache/modpack_fixes`, memory-maps it, verifies it by SHA-256 and points the open `ZipFileSystem`s at it. If writing, mapping or verifying fails, the copies in memory are left as they are.
 
 ## Building
 
