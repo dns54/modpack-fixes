@@ -46,7 +46,7 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
 
 11. **Lodestone copying the depth buffer every frame** (`LodestoneDepthCopyMixin`, `LodestoneBufferUseMixin`, `LodestoneParticleUseMixin` + `LodestoneDepth`)
     - **Bug:** Lodestone `1.8.2`'s `LodestoneRenderHandler#render` calls `copyDepthBuffer` every frame, which copies the main `RenderTarget`'s full depth buffer into `LODESTONE_DEPTH_CACHE` even when no Lodestone effect is on screen to read it.
-    - **Fix:** Wraps the `copyDepthFrom` call so it only runs after `LodestoneBufferSource#getBuffer` or `LodestoneWorldParticleRenderType#begin` was called. Skipped if a future Lodestone version removes any of these methods.
+    - **Fix:** Wraps the `copyDepthFrom` call so it only runs after `LodestoneBufferSource#getBuffer` or `LodestoneWorldParticleRenderType#begin` was called. The first frame a Lodestone particle is drawn can therefore use an out-of-date copy. Skipped if a future Lodestone version removes any of these methods.
 
 12. **KubeJS clearing and copying highlight buffers every frame** (`KubeJSHighlightMixin`)
     - **Bug:** KubeJS `2101.7.2`'s `HighlightRenderer` clears its world and GUI highlight framebuffers (`clearBuffers`) and copies the main depth buffer (`updateDepth`) every frame, even when no slot, entity or block is highlighted.
@@ -66,7 +66,7 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
 
 16. **NeoForge keeping several copies of every nested jar in memory** (`NestedJarMemory` + `MappedJarChannel`)
     - **Bug:** NeoForge `21.1.268` opens each jar nested inside a mod (`META-INF/jarjar`) about three times, including older duplicates it then ignores. The JDK's `ZipFileSystem` reads a zip inside another zip fully into a `byte[]`, and NeoForge never closes them, so the copies stay on the heap until the game exits (292 MB in a pack with 242 nested jars).
-    - **Fix:** On `FMLLoadCompleteEvent`, a background thread writes each distinct jar once to a file in `.cache/modpack_fixes`, memory-maps it, verifies it by SHA-256 and points the open `ZipFileSystem`s at it. If writing, mapping or verifying fails, the copies in memory are left as they are.
+    - **Fix:** On `FMLLoadCompleteEvent`, a background thread writes each distinct jar once to a file in `.cache/modpack_fixes`, memory-maps it, verifies it by SHA-256 and points the open `ZipFileSystem`s at it. If writing, mapping or verifying fails, the copies in memory are left as they are. On Windows the file stays until the next launch, because it can't be deleted while it is mapped.
 
 17. **Lionfish API looking up fluids under every moving mob** (`LionfishFluidCollisionMixin`)
     - **Bug:** Lionfish API `3.1`'s `EntityMixin#fluidCollision` looks up 12 fluid states every time a living entity moves without rising, to fire `StandOnFluidEvent`. Only L_Ender's Cataclysm and Cataclysm: Spellbooks listen to it, and both ignore entities that aren't wearing Ignitium boots, so nearly every lookup is wasted.
@@ -94,4 +94,4 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.17.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.18.jar`.

@@ -66,7 +66,7 @@ final class NestedJarMemory {
             try {
                 new NestedJarMemory().run();
             } catch (Throwable t) {
-                ModpackFixes.LOGGER.warn("Could not move nested jars out of memory, leaving them as they are", t);
+                ModpackFixes.LOGGER.warn("Could not move all nested jars out of memory, the rest stay there", t);
             }
         }, "Modpack Fixes nested jars");
         thread.setDaemon(true);
