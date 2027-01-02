@@ -7,7 +7,12 @@
   "mixins": [
     "ScorchfulPointsOfInterestMixin",
     "JsonBomStripMixin",
-    "AethersDelightStoveMixin"
+    "AethersDelightStoveMixin",
+    "LionfishFluidCollisionMixin",
+    "ElysiumBlockTransformerMixin",
+    "ElysiumItemTransformerMixin",
+    "ElysiumBlockMarkerMixin",
+    "ElysiumItemMarkerMixin"
   ],
   "client": [
     "ExposureKubeJSCompatMixin",
@@ -23,7 +28,10 @@
     "KubeJSHighlightMixin",
     "FieldGuideJadeMixin",
     "AetherCapeMixin",
-    "VelvetDepthCopyMixin"
+    "VelvetDepthCopyMixin",
+    "SableEmptyLayerMixin",
+    "AsyncParticlesChunkReadMixin",
+    "EntityOutlineBlitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -41,8 +41,19 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             "dev/latvian/mods/kubejs/client/highlight/HighlightRenderer";
     private static final String VELVET_DEPTH_MIXIN =
             "dev/cammiescorner/velvet/mixin/client/gl/DepthRenderTargetMixin";
+    private static final String LIONFISH_ENTITY_MIXIN = "com/github/L_Ender/lionfishapi/mixin/EntityMixin";
+    private static final String ELYSIUM_TRANSFORMER_HELPER =
+            "net/jadenxgamer/elysium_api/impl/core/datadriven/%s/properties_transformer/%sPropertiesTransformerHelper";
+    private static final String SABLE_SODIUM_MIXIN =
+            "dev/ryanhcode/sable/mixin/sublevel_render/impl/sodium/SodiumWorldRendererMixin";
+    static final String ASYNCPARTICLES_CHUNK_SECTION_MIXIN =
+            "neoforge.fun.qu_an.minecraft.asyncparticles.client.mixin.off_thread_access.MixinLevelChunkSection";
+    static final String ASYNCPARTICLES_TICKER_THREAD =
+            "neoforge/fun/qu_an/minecraft/asyncparticles/client/core/particle/tick/AsyncTickerThread";
     private static final String MINECRAFT_DESC = "(Lnet/minecraft/client/Minecraft;)V";
     private static final String GUI_GRAPHICS_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;)V";
+
+    private static Boolean replaceAsyncParticlesChunkReads;
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -72,6 +83,13 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "FieldGuideJadeMixin" -> isModLoaded("fieldguide") && isModLoaded("jade");
             case "AetherCapeMixin" -> isModLoaded("aether");
             case "VelvetDepthCopyMixin" -> shouldApplyVelvetDepthFix();
+            case "LionfishFluidCollisionMixin" -> shouldApplyLionfishFluidFix();
+            case "ElysiumBlockTransformerMixin", "ElysiumBlockMarkerMixin" ->
+                    shouldApplyElysiumFix("block", "Block");
+            case "ElysiumItemTransformerMixin", "ElysiumItemMarkerMixin" ->
+                    shouldApplyElysiumFix("item", "Item");
+            case "SableEmptyLayerMixin" -> shouldApplySableLayerFix();
+            case "AsyncParticlesChunkReadMixin" -> shouldReplaceAsyncParticlesChunkReads();
             default -> true;
         };
     }
@@ -129,6 +147,49 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
         return velvetMixin != null
                 && hasMethod(velvetMixin, "getStillDepthMap", "()I")
                 && hasMethod(velvetMixin, "freezeDepthMap", "()V");
+    }
+
+    private static boolean shouldApplyLionfishFluidFix() {
+        if (!isModLoaded("lionfishapi")) {
+            return false;
+        }
+        ClassNode entityMixin = readClassNode("lionfishapi", LIONFISH_ENTITY_MIXIN);
+        return entityMixin != null
+                && hasMethod(entityMixin, "fluidCollision",
+                        "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;");
+    }
+
+    private static boolean shouldApplyElysiumFix(String packageName, String className) {
+        if (!isModLoaded("elysium_api")) {
+            return false;
+        }
+        ClassNode helper = readClassNode("elysium_api", ELYSIUM_TRANSFORMER_HELPER.formatted(packageName, className));
+        return helper != null
+                && hasMethod(helper, "getTransformer")
+                && hasMethod(helper, "loadAndMergeTransformers")
+                && hasMethod(helper, "invalidateCache");
+    }
+
+    private static boolean shouldApplySableLayerFix() {
+        if (!isModLoaded("sable") || !isModLoaded("sodium")) {
+            return false;
+        }
+        ClassNode sodiumMixin = readClassNode("sable", SABLE_SODIUM_MIXIN);
+        return sodiumMixin != null
+                && hasMethod(sodiumMixin, "sable$drawRenderSources",
+                        "(Lnet/minecraft/client/renderer/RenderType;"
+                                + "Lnet/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderMatrices;DDD"
+                                + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V");
+    }
+
+    /** Also decides whether AsyncParticles' own mixin is cancelled, so exactly one of the two applies. */
+    static boolean shouldReplaceAsyncParticlesChunkReads() {
+        if (replaceAsyncParticlesChunkReads == null) {
+            replaceAsyncParticlesChunkReads = isModLoaded("asyncparticles")
+                    && readClassNode("asyncparticles", ASYNCPARTICLES_CHUNK_SECTION_MIXIN.replace('.', '/')) != null
+                    && readClassNode("asyncparticles", ASYNCPARTICLES_TICKER_THREAD) != null;
+        }
+        return replaceAsyncParticlesChunkReads;
     }
 
     private static boolean shouldApplyHolystoneStoveFix() {
@@ -226,6 +287,10 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             }
         }
         return false;
+    }
+
+    private static boolean hasMethod(ClassNode node, String name) {
+        return node.methods != null && node.methods.stream().anyMatch(method -> name.equals(method.name));
     }
 
     private static boolean hasField(ClassNode node, String name, String desc) {

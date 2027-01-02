@@ -68,10 +68,30 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
     - **Bug:** NeoForge `21.1.268` opens each jar nested inside a mod (`META-INF/jarjar`) about three times, including older duplicates it then ignores. The JDK's `ZipFileSystem` reads a zip inside another zip fully into a `byte[]`, and NeoForge never closes them, so the copies stay on the heap until the game exits (292 MB in a pack with 242 nested jars).
     - **Fix:** On `FMLLoadCompleteEvent`, a background thread writes each distinct jar once to a file in `.cache/modpack_fixes`, memory-maps it, verifies it by SHA-256 and points the open `ZipFileSystem`s at it. If writing, mapping or verifying fails, the copies in memory are left as they are.
 
+17. **Lionfish API looking up fluids under every moving mob** (`LionfishFluidCollisionMixin`)
+    - **Bug:** Lionfish API `3.1`'s `EntityMixin#fluidCollision` looks up 12 fluid states every time a living entity moves without rising, to fire `StandOnFluidEvent`. Only L_Ender's Cataclysm and Cataclysm: Spellbooks listen to it, and both ignore entities that aren't wearing Ignitium boots, so nearly every lookup is wasted.
+    - **Fix:** Returns the unchanged movement before the lookups when the feet slot is empty, which is the result either way. Entities with boots still go through the full check. Skipped if a future Lionfish API version removes the method.
+
+18. **Elysium API searching for property transformers on every block and item call** (`ElysiumBlockTransformerMixin`, `ElysiumItemTransformerMixin`, `ElysiumBlockMarkerMixin`, `ElysiumItemMarkerMixin` + `ElysiumTransformers`)
+    - **Bug:** Elysium API `2.0.1` calls `BlockPropertiesTransformerHelper#getTransformer` and `ItemPropertiesTransformerHelper#getTransformer` from very common methods such as `BlockStateBase#isAir`, and each call searches a shared `ConcurrentHashMap`. Almost every answer is "none" (Jaden's Nether Expansion adds one block and one item transformer), and the searches add up while chunks load and generate.
+    - **Fix:** Blocks and items without a transformer remember that in a field of their own and skip the map. The field expires when Elysium API clears its cache (`invalidateCache`), so datapack transformers work as before. Skipped if a future Elysium API version removes any of the methods it relies on.
+
+19. **Sable preparing a render pass after every terrain layer with nothing to draw** (`SableEmptyLayerMixin` + `SableLayers`)
+    - **Bug:** Sable `2.0.7`'s `SodiumWorldRendererMixin#sable$drawRenderSources` sets up and clears a full shader after every terrain layer, even when the world has no sub-level (ship, contraption) to draw with it.
+    - **Fix:** Skips the pass while there are no sub-levels. It keeps running for a few frames after the last one disappears, because it also resets Sable's shader uniforms, and always while Sable's sky light shadows are enabled. Skipped if a future Sable version removes the method, and does nothing if it changes the sub-level list.
+
+20. **AsyncParticles wrapping every block, fluid and biome read** (`AsyncParticlesChunkReadMixin`, `AsyncParticlesMixinCanceller` + `ParticleThreads`)
+    - **Bug:** AsyncParticles `21.1.5.1` wraps `LevelChunkSection#getBlockState`, `getFluidState` and `getNoiseBiome` with `@WrapMethod` to catch failed reads on its particle threads. Every read in the game, on every thread, then allocates an `Operation`, an argument array and boxed coordinates.
+    - **Fix:** Cancels that one mixin (`MixinLevelChunkSection`) with [MixinSquared](https://github.com/Bawnorton/MixinSquared), which is bundled, and adds the same fallbacks (air, no fluid, plains) around the palette read itself without allocating. Skipped if a future AsyncParticles version removes the mixin or its particle thread class.
+
+21. **Minecraft drawing an empty glowing outline layer every frame** (`EntityOutlineBlitMixin`)
+    - **Bug:** `LevelRenderer#doEntityOutline` draws the outline `RenderTarget` over the whole screen every frame, even when nothing is glowing and it is empty.
+    - **Fix:** Skips that draw unless the outline effect ran since the last one, and leaves the render state as the draw would have. Anything that glows, including through NeoForge's `requestOutlineEffect`, still shows its outline.
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.15.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.16.jar`.

@@ -16,6 +16,19 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
     mavenLocal()
     maven { url = 'https://maven.parchmentmc.org' }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://maven.bawnorton.com/releases' }
+        }
+        filter {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+}
+
+dependencies {
+    compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    jarJar "com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}"
 }
 
 neoForge {
