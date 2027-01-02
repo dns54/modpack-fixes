@@ -5,69 +5,94 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 
 /** Decides whether Sable's extra pass after each terrain layer has anything to draw. */
 public final class SableLayers {
-    /** Enough calls to cover every layer of a few more frames. */
-    private static final int TRAILING_PASSES = 64;
-
     private static final MethodHandle GET_CONTAINER;
     private static final MethodHandle GET_ALL_SUB_LEVELS;
     private static final MethodHandle SHADOWS_ENABLED;
+    private static final MethodHandle SETUP_DYNAMIC_EFFECTS;
 
-    private static int trailingPasses = TRAILING_PASSES;
+    private static boolean usable;
 
     static {
         MethodHandle getContainer = null;
         MethodHandle getAllSubLevels = null;
         MethodHandle shadowsEnabled = null;
+        MethodHandle setupDynamicEffects = null;
         try {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             Class<?> container = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer");
             Class<?> clientContainer = Class.forName("dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer");
             Class<?> shadows = Class.forName("dev.ryanhcode.sable.render.sky_light_shadow.SableSkyLightShadows");
+            Class<?> dispatcher = Class.forName(
+                    "dev.ryanhcode.sable.sublevel.render.dispatcher.VanillaSubLevelRenderDispatcher");
             getContainer = lookup.findStatic(
                             container, "getContainer", MethodType.methodType(clientContainer, ClientLevel.class))
                     .asType(MethodType.methodType(Object.class, ClientLevel.class));
             getAllSubLevels = lookup.findVirtual(container, "getAllSubLevels", MethodType.methodType(List.class))
                     .asType(MethodType.methodType(List.class, Object.class));
             shadowsEnabled = lookup.findStatic(shadows, "isEnabled", MethodType.methodType(boolean.class));
-        } catch (ReflectiveOperationException e) {
-            ModpackFixes.LOGGER.warn("Sable changed, so its empty layer passes are not skipped", e);
-            getContainer = null;
+            setupDynamicEffects = lookup.findStatic(dispatcher, "setupDynamicEffects",
+                    MethodType.methodType(void.class, ShaderInstance.class, boolean.class, boolean.class));
+            usable = true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            giveUp(e);
         }
         GET_CONTAINER = getContainer;
         GET_ALL_SUB_LEVELS = getAllSubLevels;
         SHADOWS_ENABLED = shadowsEnabled;
+        SETUP_DYNAMIC_EFFECTS = setupDynamicEffects;
     }
 
     private SableLayers() {}
 
     /**
-     * True when no sub-level exists. The pass also resets Sable's shader uniforms, so it keeps running
-     * for a moment after the last sub-level is gone, and always while Sable's sky light shadows are on.
+     * True when no sub-level exists and Sable's sky light shadows are off. The pass has one side effect
+     * that other blocks rely on, so that is done here instead.
      */
     public static boolean canSkip(ClientLevel level) {
-        if (GET_CONTAINER == null || level == null) {
+        if (!usable || level == null) {
             return false;
         }
         try {
             Object container = (Object) GET_CONTAINER.invokeExact(level);
-            if (container == null) {
+            if (container == null
+                    || !((List<?>) (List) GET_ALL_SUB_LEVELS.invokeExact(container)).isEmpty()
+                    || (boolean) SHADOWS_ENABLED.invokeExact()) {
                 return false;
             }
-            List<?> subLevels = (List) GET_ALL_SUB_LEVELS.invokeExact(container);
-            if (!subLevels.isEmpty() || (boolean) SHADOWS_ENABLED.invokeExact()) {
-                trailingPasses = TRAILING_PASSES;
-                return false;
-            }
-        } catch (Throwable e) {
-            throw new IllegalStateException("Could not read Sable's sub-levels", e);
-        }
-        if (trailingPasses > 0) {
-            trailingPasses--;
+            resetShaders();
+            return true;
+        } catch (Throwable t) {
+            giveUp(t);
             return false;
         }
-        return true;
+    }
+
+    /**
+     * Sable adds a sky light factor to Minecraft's terrain shaders, which falling blocks and other moving
+     * blocks also use. It is 0 in a new shader, and only the pass sets it to 1. Shaders are replaced on
+     * every resource reload and get their uniforms some time later, so this can't be done just once.
+     */
+    private static void resetShaders() throws Throwable {
+        resetShader(GameRenderer.getRendertypeSolidShader());
+        resetShader(GameRenderer.getRendertypeCutoutMippedShader());
+        resetShader(GameRenderer.getRendertypeCutoutShader());
+        resetShader(GameRenderer.getRendertypeTranslucentShader());
+        resetShader(GameRenderer.getRendertypeTripwireShader());
+    }
+
+    private static void resetShader(ShaderInstance shader) throws Throwable {
+        if (shader != null) {
+            SETUP_DYNAMIC_EFFECTS.invokeExact(shader, false, false);
+        }
+    }
+
+    private static void giveUp(Throwable cause) {
+        usable = false;
+        ModpackFixes.LOGGER.warn("Sable changed, so its empty layer passes are not skipped", cause);
     }
 }

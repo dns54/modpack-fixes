@@ -1,15 +1,14 @@
 package com.dns54.modpackfixes.mixin;
 
 import com.dns54.modpackfixes.ElysiumTransformers;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -22,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
         remap = false
 )
 public abstract class ElysiumItemTransformerMixin {
-    @Redirect(
+    @ModifyExpressionValue(
             method = "getTransformer",
             at = @At(
                     value = "INVOKE",
@@ -31,9 +30,9 @@ public abstract class ElysiumItemTransformerMixin {
             ),
             remap = false
     )
-    private static boolean modpackFixes$skipKnownMisses(Item item) {
-        return ((ElysiumTransformers.MarkedItem) item).modpackFixes$noTransformerEpoch() != ElysiumTransformers.itemEpoch()
-                && ServerLifecycleHooks.getCurrentServer() != null;
+    private static boolean modpackFixes$skipKnownMisses(boolean serverAvailable, Item item) {
+        return serverAvailable
+                && ((ElysiumTransformers.MarkedItem) item).modpackFixes$noTransformerEpoch() != ElysiumTransformers.itemEpoch();
     }
 
     @WrapOperation(

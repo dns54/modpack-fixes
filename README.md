@@ -1,6 +1,6 @@
 # Modpack Fixes (NeoForge 1.21.1)
 
-Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.21.1. Every patch is gated via `IMixinConfigPlugin` / `ModList` so it only activates when the relevant mod(s) are installed.
+Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.21.1. Patches for a mod are gated via `IMixinConfigPlugin` / `ModList`, so they only activate when the relevant mod(s) are installed. The fixes for NeoForge and Minecraft itself (16 and 21) always apply.
 
 ## Included Fixes
 
@@ -78,7 +78,7 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
 
 19. **Sable preparing a render pass after every terrain layer with nothing to draw** (`SableEmptyLayerMixin` + `SableLayers`)
     - **Bug:** Sable `2.0.7`'s `SodiumWorldRendererMixin#sable$drawRenderSources` sets up and clears a full shader after every terrain layer, even when the world has no sub-level (ship, contraption) to draw with it.
-    - **Fix:** Skips the pass while there are no sub-levels. It keeps running for a few frames after the last one disappears, because it also resets Sable's shader uniforms, and always while Sable's sky light shadows are enabled. Skipped if a future Sable version removes the method, and does nothing if it changes the sub-level list.
+    - **Fix:** Skips the pass while there are no sub-levels. The pass also resets the uniforms Sable adds to Minecraft's terrain shaders, which falling blocks and other moving blocks use too, so a skipped pass still does that; without it they turn black after a resource reload. The pass always runs while Sable's sky light shadows are enabled. Skipped if a future Sable version removes the method, and does nothing if it changes the other parts this relies on.
 
 20. **AsyncParticles wrapping every block, fluid and biome read** (`AsyncParticlesChunkReadMixin`, `AsyncParticlesMixinCanceller` + `ParticleThreads`)
     - **Bug:** AsyncParticles `21.1.5.1` wraps `LevelChunkSection#getBlockState`, `getFluidState` and `getNoiseBiome` with `@WrapMethod` to catch failed reads on its particle threads. Every read in the game, on every thread, then allocates an `Operation`, an argument array and boxed coordinates.
@@ -94,4 +94,4 @@ Lightweight bug-fix, performance and interoperability patch mod for NeoForge 1.2
 ./gradlew build
 ```
 
-The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.16.jar`.
+The built jar is output to `build/libs/modpack_fixes-1.21.1-1.0.17.jar`.

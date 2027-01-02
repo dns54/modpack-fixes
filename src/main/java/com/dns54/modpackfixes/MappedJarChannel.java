@@ -1,5 +1,6 @@
 package com.dns54.modpackfixes;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
@@ -78,7 +79,7 @@ final class MappedJarChannel extends FileChannel {
     }
 
     @Override
-    public long transferTo(long from, long count, WritableByteChannel target) throws java.io.IOException {
+    public long transferTo(long from, long count, WritableByteChannel target) throws IOException {
         int size = this.data.capacity();
         if (from >= size) {
             return 0;

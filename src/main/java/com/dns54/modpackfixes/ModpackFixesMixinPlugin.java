@@ -5,13 +5,14 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.FieldNode;
-import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
@@ -42,8 +43,8 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String VELVET_DEPTH_MIXIN =
             "dev/cammiescorner/velvet/mixin/client/gl/DepthRenderTargetMixin";
     private static final String LIONFISH_ENTITY_MIXIN = "com/github/L_Ender/lionfishapi/mixin/EntityMixin";
-    private static final String ELYSIUM_TRANSFORMER_HELPER =
-            "net/jadenxgamer/elysium_api/impl/core/datadriven/%s/properties_transformer/%sPropertiesTransformerHelper";
+    private static final String ELYSIUM_TRANSFORMER =
+            "net/jadenxgamer/elysium_api/impl/core/datadriven/%s/properties_transformer/%sPropertiesTransformer";
     private static final String SABLE_SODIUM_MIXIN =
             "dev/ryanhcode/sable/mixin/sublevel_render/impl/sodium/SodiumWorldRendererMixin";
     static final String ASYNCPARTICLES_CHUNK_SECTION_MIXIN =
@@ -53,7 +54,8 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     private static final String MINECRAFT_DESC = "(Lnet/minecraft/client/Minecraft;)V";
     private static final String GUI_GRAPHICS_DESC = "(Lnet/minecraft/client/gui/GuiGraphics;)V";
 
-    private static Boolean replaceAsyncParticlesChunkReads;
+    /** Headers of the mod classes looked at so far. Several checks need the same one. */
+    private static final Map<String, Optional<ClassNode>> CLASS_HEADERS = new ConcurrentHashMap<>();
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -85,9 +87,9 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
             case "VelvetDepthCopyMixin" -> shouldApplyVelvetDepthFix();
             case "LionfishFluidCollisionMixin" -> shouldApplyLionfishFluidFix();
             case "ElysiumBlockTransformerMixin", "ElysiumBlockMarkerMixin" ->
-                    shouldApplyElysiumFix("block", "Block");
+                    shouldApplyElysiumFix("block", "Block", "net/minecraft/world/level/block/Block");
             case "ElysiumItemTransformerMixin", "ElysiumItemMarkerMixin" ->
-                    shouldApplyElysiumFix("item", "Item");
+                    shouldApplyElysiumFix("item", "Item", "net/minecraft/world/item/Item");
             case "SableEmptyLayerMixin" -> shouldApplySableLayerFix();
             case "AsyncParticlesChunkReadMixin" -> shouldReplaceAsyncParticlesChunkReads();
             default -> true;
@@ -159,15 +161,17 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
                         "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;");
     }
 
-    private static boolean shouldApplyElysiumFix(String packageName, String className) {
+    private static boolean shouldApplyElysiumFix(String packageName, String className, String targetType) {
         if (!isModLoaded("elysium_api")) {
             return false;
         }
-        ClassNode helper = readClassNode("elysium_api", ELYSIUM_TRANSFORMER_HELPER.formatted(packageName, className));
+        String transformer = ELYSIUM_TRANSFORMER.formatted(packageName, className);
+        String lookupDesc = "(L" + targetType + ";)L" + transformer + ";";
+        ClassNode helper = readClassNode("elysium_api", transformer + "Helper");
         return helper != null
-                && hasMethod(helper, "getTransformer")
-                && hasMethod(helper, "loadAndMergeTransformers")
-                && hasMethod(helper, "invalidateCache");
+                && hasMethod(helper, "getTransformer", lookupDesc)
+                && hasMethod(helper, "loadAndMergeTransformers", lookupDesc)
+                && hasMethod(helper, "invalidateCache", "()V");
     }
 
     private static boolean shouldApplySableLayerFix() {
@@ -184,12 +188,9 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
 
     /** Also decides whether AsyncParticles' own mixin is cancelled, so exactly one of the two applies. */
     static boolean shouldReplaceAsyncParticlesChunkReads() {
-        if (replaceAsyncParticlesChunkReads == null) {
-            replaceAsyncParticlesChunkReads = isModLoaded("asyncparticles")
-                    && readClassNode("asyncparticles", ASYNCPARTICLES_CHUNK_SECTION_MIXIN.replace('.', '/')) != null
-                    && readClassNode("asyncparticles", ASYNCPARTICLES_TICKER_THREAD) != null;
-        }
-        return replaceAsyncParticlesChunkReads;
+        return isModLoaded("asyncparticles")
+                && readClassNode("asyncparticles", ASYNCPARTICLES_CHUNK_SECTION_MIXIN.replace('.', '/')) != null
+                && readClassNode("asyncparticles", ASYNCPARTICLES_TICKER_THREAD) != null;
     }
 
     private static boolean shouldApplyHolystoneStoveFix() {
@@ -224,6 +225,11 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static ClassNode readClassNode(String modId, String internalName) {
+        return CLASS_HEADERS.computeIfAbsent(modId + ":" + internalName,
+                key -> Optional.ofNullable(findClassNode(modId, internalName))).orElse(null);
+    }
+
+    private static ClassNode findClassNode(String modId, String internalName) {
         String resourcePath = internalName + ".class";
         String[] segments = resourcePath.split("/");
         LoadingModList modList = LoadingModList.get();
@@ -278,31 +284,11 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static boolean hasMethod(ClassNode node, String name, String desc) {
-        if (node.methods == null) {
-            return false;
-        }
-        for (MethodNode method : node.methods) {
-            if (name.equals(method.name) && desc.equals(method.desc)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean hasMethod(ClassNode node, String name) {
-        return node.methods != null && node.methods.stream().anyMatch(method -> name.equals(method.name));
+        return node.methods.stream().anyMatch(method -> name.equals(method.name) && desc.equals(method.desc));
     }
 
     private static boolean hasField(ClassNode node, String name, String desc) {
-        if (node.fields == null) {
-            return false;
-        }
-        for (FieldNode field : node.fields) {
-            if (name.equals(field.name) && desc.equals(field.desc)) {
-                return true;
-            }
-        }
-        return false;
+        return node.fields.stream().anyMatch(field -> name.equals(field.name) && desc.equals(field.desc));
     }
 
     private static boolean implementsInterface(ClassNode node, String internalInterfaceName) {
