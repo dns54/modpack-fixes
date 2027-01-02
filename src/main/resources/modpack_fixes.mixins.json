@@ -5,8 +5,6 @@
   "plugin": "com.dns54.modpackfixes.ModpackFixesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FrostifulLivingEntitySyncMixin",
-    "FrostifulEntityTypesMixin",
     "ScorchfulPointsOfInterestMixin",
     "JsonBomStripMixin",
     "AethersDelightStoveMixin"

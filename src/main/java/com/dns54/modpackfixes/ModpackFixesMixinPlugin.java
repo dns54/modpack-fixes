@@ -44,7 +44,6 @@ public final class ModpackFixesMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         String simpleName = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         return switch (simpleName) {
-            case "FrostifulLivingEntitySyncMixin", "FrostifulEntityTypesMixin" -> isModLoaded("frostiful");
             case "ScorchfulPointsOfInterestMixin" -> isModLoaded("scorchful");
             case "ExposureKubeJSCompatMixin" -> isModLoaded("exposure") && isModLoaded("kubejs");
             case "JsonBomStripMixin" -> isModLoaded("farmers_spell");
